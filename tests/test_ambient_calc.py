@@ -44,6 +44,7 @@ def test_compute_metric_result_missing_input_reason() -> None:
 
 def test_safe_eval_none_operand_propagates() -> None:
     assert safe_eval("a + b", {"a": None, "b": 2}) is None
+    assert safe_eval("a + b", {"a": 1, "b": None}) is None
 
 
 def test_safe_eval_blocks_calls_and_attributes() -> None:
