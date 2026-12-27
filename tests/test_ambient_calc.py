@@ -19,7 +19,6 @@ from ambient_calc import (
     safe_eval_result,
     slug_of,
 )
-
 CORE = Path(__file__).resolve().parents[1] / "catalog" / "shared" / "metrics.yaml"
 
 
@@ -197,13 +196,34 @@ def test_core_formulas_compute_from_catalog() -> None:
         if not v.get("corporateRatioPack")
     ]
     inputs = {
-        "current_assets": 500, "current_liabilities": 250, "inventory": 100,
-        "revenue": 1000, "cogs": 600, "operating_income": 200, "ebitda": 260,
-        "net_income": 150, "revenue_prior": 800, "accounts_receivable": 120,
-        "total_credit_sales": 1000, "days": 30, "accounts_payable": 90,
-        "days_inventory_outstanding": 40, "non_cash_charges": 50,
-        "increase_in_working_capital": 30, "cash_out": 100, "cash_in": 60,
+        "current_assets": 500,
+        "current_liabilities": 250,
+        "inventory": 100,
+        "revenue": 1000,
+        "cogs": 600,
+        "operating_income": 200,
+        "ebitda": 260,
+        "net_income": 150,
+        "revenue_prior": 800,
+        "accounts_receivable": 120,
+        "total_credit_sales": 1000,
+        "days": 30,
+        "accounts_payable": 90,
+        "days_inventory_outstanding": 40,
+        "non_cash_charges": 50,
+        "increase_in_working_capital": 30,
+        "cash_out": 100,
+        "cash_in": 60,
         "current_cash_balance": 1200,
+        # FCF leaf inputs — mirror tests/test_fcf_metrics.py::_fixture_inputs (Harbor Ridge).
+        "depreciation": 36000,
+        "amortization": 12000,
+        "tax_expense": 48000,
+        "earnings_before_tax": 192000,
+        "capital_expenditures": 60000,
+        "net_borrowing": -10000.0,
+        # FCFF uses effective_tax_rate; derived-effective-tax-rate is corporateRatioPack-only.
+        "effective_tax_rate": 48000 / 192000,
     }
     r = compute_all(metrics, inputs)
     assert r["current_ratio"] == 2.0
