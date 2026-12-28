@@ -777,19 +777,19 @@ export const REFERENCE_DATA = {
         },
         {
           "name": "account_code",
-          "type": "id"
+          "type": "string"
         },
         {
           "name": "account_name",
-          "type": "decimal"
+          "type": "string"
         },
         {
           "name": "debit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "credit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "period",
@@ -1936,19 +1936,19 @@ export const REFERENCE_DATA = {
         },
         {
           "name": "account_code",
-          "type": "id"
+          "type": "string"
         },
         {
           "name": "account_name",
-          "type": "decimal"
+          "type": "string"
         },
         {
           "name": "debit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "credit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "period",
@@ -3068,19 +3068,19 @@ export const REFERENCE_DATA = {
         },
         {
           "name": "account_code",
-          "type": "id"
+          "type": "string"
         },
         {
           "name": "account_name",
-          "type": "decimal"
+          "type": "string"
         },
         {
           "name": "debit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "credit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "period",
@@ -4696,19 +4696,19 @@ export const REFERENCE_DATA = {
         },
         {
           "name": "account_code",
-          "type": "id"
+          "type": "string"
         },
         {
           "name": "account_name",
-          "type": "decimal"
+          "type": "string"
         },
         {
           "name": "debit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "credit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "period",
@@ -6001,19 +6001,19 @@ export const REFERENCE_DATA = {
         },
         {
           "name": "account_code",
-          "type": "id"
+          "type": "string"
         },
         {
           "name": "account_name",
-          "type": "decimal"
+          "type": "string"
         },
         {
           "name": "debit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "credit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "period",
@@ -7014,19 +7014,19 @@ export const REFERENCE_DATA = {
         },
         {
           "name": "account_code",
-          "type": "id"
+          "type": "string"
         },
         {
           "name": "account_name",
-          "type": "decimal"
+          "type": "string"
         },
         {
           "name": "debit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "credit_balance",
-          "type": "string"
+          "type": "decimal"
         },
         {
           "name": "period",
