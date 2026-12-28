@@ -11,7 +11,30 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from pyspark.errors.exceptions.base import PySparkAttributeError
 from pyspark.sql import DataFrame, SparkSession
+
+
+def _spark_master_for_environment(spark: SparkSession) -> str:
+    """Return Spark master URL, or a Connect/Serverless label when JVM access is blocked."""
+    try:
+        master = spark.sparkContext.master
+        return master if isinstance(master, str) and master else "local"
+    except (PySparkAttributeError, AttributeError) as exc:
+        return _spark_connect_master_fallback(str(exc))
+    except Exception as exc:
+        return _spark_connect_master_fallback(str(exc))
+
+
+def _spark_connect_master_fallback(error_message: str) -> str:
+    lowered = error_message.lower()
+    if (
+        "jvm_attribute_not_supported" in lowered
+        or "sparkcontext" in lowered
+        or "serverless" in lowered
+    ):
+        return "serverless"
+    return "spark-connect"
 
 
 @dataclass
@@ -91,7 +114,7 @@ class PipelinePerfRecorder:
             {
                 "platform": platform.platform(),
                 "python": platform.python_version(),
-                "spark_master": self.spark.sparkContext.master,
+                "spark_master": _spark_master_for_environment(self.spark),
             }
         )
 

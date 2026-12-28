@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+import json
+from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
+from pyspark.errors.exceptions.base import PySparkAttributeError
 from pyspark.sql import SparkSession
 
-from ambient_pipeline.perf import PipelinePerfRecorder
+from ambient_pipeline.perf import (
+    PipelinePerfRecorder,
+    _spark_connect_master_fallback,
+    _spark_master_for_environment,
+)
 
 
 def test_capture_plan_handles_jdf_failure(spark: SparkSession) -> None:
@@ -73,3 +80,58 @@ def test_collect_spark_metrics_swallows_errors(spark: SparkSession) -> None:
     recorder.spark = broken
     metrics = recorder._collect_spark_metrics()  # noqa: SLF001
     assert metrics["shuffle_read_bytes"] == 0
+
+
+class _FakeServerlessSparkSession:
+    @property
+    def sparkContext(self) -> object:
+        raise PySparkAttributeError(
+            "[JVM_ATTRIBUTE_NOT_SUPPORTED] Directly accessing the underlying Spark "
+            "driver JVM using the attribute 'sparkContext' is not supported on "
+            "serverless compute."
+        )
+
+
+class _FakeGenericConnectSparkSession:
+    @property
+    def sparkContext(self) -> object:
+        raise PySparkAttributeError("Spark Connect remote session")
+
+
+def test_spark_connect_master_fallback_labels() -> None:
+    serverless_msg = (
+        "[JVM_ATTRIBUTE_NOT_SUPPORTED] attribute 'sparkContext' on serverless"
+    )
+    assert _spark_connect_master_fallback(serverless_msg) == "serverless"
+    assert _spark_connect_master_fallback("unrelated connect failure") == "spark-connect"
+
+
+def test_environment_label_serverless_without_jvm() -> None:
+    fake = cast(SparkSession, _FakeServerlessSparkSession())
+    recorder = PipelinePerfRecorder(fake, run_id="srv")
+    env = json.loads(recorder._environment_label())  # noqa: SLF001
+    assert env["spark_master"] == "serverless"
+    assert "platform" in env
+
+
+def test_environment_label_classic_spark_reports_master(spark: SparkSession) -> None:
+    master = _spark_master_for_environment(spark)
+    assert master.startswith("local")
+
+
+def test_record_stage_succeeds_on_serverless_spark_session() -> None:
+    fake_spark = cast(SparkSession, _FakeServerlessSparkSession())
+    recorder = PipelinePerfRecorder(fake_spark, run_id="srv-stage")
+    metrics = recorder.record_stage("silver", wall_seconds=0.01)
+    assert metrics.stage == "silver"
+    assert metrics.environment
+    env = json.loads(metrics.environment)
+    assert env["spark_master"] == "serverless"
+    assert recorder._rows  # noqa: SLF001
+
+
+def test_environment_label_generic_spark_connect() -> None:
+    fake = cast(SparkSession, _FakeGenericConnectSparkSession())
+    recorder = PipelinePerfRecorder(fake)
+    env = json.loads(recorder._environment_label())  # noqa: SLF001
+    assert env["spark_master"] == "spark-connect"
